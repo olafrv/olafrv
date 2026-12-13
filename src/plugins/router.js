@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { setPageMeta } from "./seo";
+import site from "../../site.config.js";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -15,7 +16,7 @@ const router = createRouter({
       meta: {
         title: "Articles and slides",
         description:
-          "Articles and slide decks by Olaf Reitmaier Veracierta on technology.",
+          `Articles and slide decks by ${site.name} on technology.`,
       },
     },
     {

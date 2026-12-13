@@ -2,10 +2,7 @@
 // Every URL serves the same index.html, so without these Google treats the
 // pages (and the www / pages.dev copies) as duplicates of each other.
 
-export const SITE_URL = "https://olafrv.com";
-export const SITE_NAME = "Olaf Reitmaier Veracierta";
-export const DEFAULT_DESCRIPTION =
-  "Olaf Reitmaier Veracierta: articles and slides on technology.";
+import site from "../../site.config.js";
 
 function upsertMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);
@@ -39,8 +36,8 @@ function upsertCanonical(href) {
  * @param {boolean} [opts.noindex]
  */
 export function setPageMeta({ title, description, path, noindex = false }) {
-  document.title = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
-  upsertMeta("description", description || DEFAULT_DESCRIPTION);
+  document.title = title ? `${title} | ${site.name}` : site.name;
+  upsertMeta("description", description || site.description);
   upsertMeta("robots", noindex ? "noindex" : null);
-  upsertCanonical(SITE_URL + path);
+  upsertCanonical(site.url + path);
 }

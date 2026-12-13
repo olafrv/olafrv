@@ -5,6 +5,7 @@ import axios from 'axios';
 import { mdiAlert, mdiChevronLeft, mdiChevronRight, mdiDownload } from '@mdi/js';
 import VuePdfEmbed from 'vue-pdf-embed';
 import { setPageMeta } from '@/plugins/seo';
+import site from '../../site.config.js';
 
 const route = useRoute();
 const id = ref(route.query.id);
@@ -22,7 +23,7 @@ onBeforeMount(() => {
       visible.value = true;
       setPageMeta({
         title: article.value.title,
-        description: `${article.value.title}: slides by Olaf Reitmaier Veracierta.`,
+        description: `${article.value.title}: slides by ${site.name}.`,
         path: `/article?id=${article.value.id}`,
       });
     } else {
