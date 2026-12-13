@@ -1,0 +1,6 @@
+# Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/)
+# The production *.pages.dev address serves the same site as olafrv.com; keep
+# it out of Google so it is not reported as a duplicate. (Preview deployments
+# get X-Robots-Tag: noindex from Pages automatically.)
+https://olafrv.pages.dev/*
+  X-Robots-Tag: noindex

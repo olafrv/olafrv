@@ -1,0 +1,18 @@
+# Cloudflare Pages redirects and rewrites (https://developers.cloudflare.com/pages/configuration/redirects/)
+# Because public/404.html exists, Pages no longer serves index.html for every
+# path (SPA mode): unknown paths get 404.html with a real 404 status. The app's
+# own routes are rewritten to index.html here instead. Keep this list in step
+# with src/plugins/router.js.
+
+# The football app lives on its own subdomain.
+/futbol      https://app.olafrv.com/futbol/        301
+/futbol/*    https://app.olafrv.com/futbol/:splat  301
+
+# One URL per page: drop the trailing slash.
+/articles/   /articles  301
+
+# SPA routes, served by index.html with status 200. The target is "/", not
+# "/index.html": Pages 308-redirects /index.html to /, which would turn
+# these rewrites into redirects to the home page.
+/articles    /  200
+/article     /  200

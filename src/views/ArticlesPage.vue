@@ -1,6 +1,5 @@
 <script setup>
 import { ref , onMounted } from 'vue'
-import { useRouter } from 'vue-router';
 import axios from 'axios';
 
 const articles = ref([]);
@@ -10,27 +9,25 @@ onMounted(()=>{
         articles.value = [...response.data].sort((a, b) => b.year - a.year);
     })
 })
-const router = useRouter();
-function onClick(id) {
-    const resolvedRoute = router.resolve({
-        path: 'article',
-        query: { id: id }
-    })
-    window.open(resolvedRoute.href, '_blank')
-}
 </script>
 <template>
     <v-container>
-        <v-virtual-scroll :height="600" :items="articles">
-            <template v-slot:default="{ item }">
-                <v-list-item @click="onClick(item.id)">
-                    <v-avatar>
-                        <v-img :src="`/blog/img/${item.img}`"></v-img>
-                    </v-avatar>
-                    &nbsp;
-                    {{ item.title }}
-                </v-list-item>
-            </template>
-        </v-virtual-scroll>
+        <h1 class="text-h5 mb-4">Articles and slides</h1>
+        <!-- A plain list (not v-virtual-scroll) so every article is a real
+             <a href> in the DOM that crawlers can discover. -->
+        <v-list>
+            <v-list-item
+                v-for="item in articles"
+                :key="item.id"
+                :href="`/article?id=${item.id}`"
+                target="_blank"
+            >
+                <v-avatar>
+                    <v-img :src="`/blog/img/${item.img}`" :alt="item.title"></v-img>
+                </v-avatar>
+                &nbsp;
+                {{ item.title }}
+            </v-list-item>
+        </v-list>
     </v-container>
 </template>
