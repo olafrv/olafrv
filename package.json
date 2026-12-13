@@ -30,7 +30,6 @@
     "@mdi/font": "7.4.47",
     "@mdi/js": "7.4.47",
     "@vitejs/plugin-vue": "6.0.7",
-    "cheerio": "1.2.0",
     "eslint": "9.39.4",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-vue": "10.9.1",
