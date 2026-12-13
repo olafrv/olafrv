@@ -8,7 +8,7 @@ import {
  
 const drawer = ref(true);
 const rail = ref(true);
-const items = ref([
+const menuEntries = ref([
   { title: 'Home', icon: mdiHomeCity, path: '/' },
   { title: 'Quiniela', icon: mdiSoccer, path: 'https://app.olafrv.com/futbol/' },
   { title: 'Resume', icon: mdiLinkedin, path: 'https://www.linkedin.com/in/olafrv' },
@@ -19,13 +19,27 @@ const items = ref([
 const store = useSnackStore()
 const { setVisible, setText } = store
 
-const isExternal = (item) => item.path.startsWith('http');
+// Is this menu entry a link to another website (not a page of this site)?
+function isExternalLink(menuEntry) {
+  return menuEntry.path.startsWith('http');
+}
 
-// Items render as real <a href> links so crawlers can follow them; external
-// ones open in a new tab via target="_blank". This only shows the notice.
-function onClick(item) {
-  if (isExternal(item)) {
-    setText("Opened new tab to: " + item.path)
+// The link attributes for one menu entry. Every entry renders as a real
+// <a href> so search engines can follow it:
+// - a page of this site uses `to`, so the Vue router handles it;
+// - another website uses `href` and opens in a new tab.
+function linkAttributes(menuEntry) {
+  if (isExternalLink(menuEntry)) {
+    return { href: menuEntry.path, target: '_blank', rel: 'noopener' };
+  }
+  return { to: menuEntry.path };
+}
+
+// The link itself does the navigation; this only shows a notice when a
+// new tab opens.
+function onMenuEntryClick(menuEntry) {
+  if (isExternalLink(menuEntry)) {
+    setText("Opened new tab to: " + menuEntry.path)
     setVisible(true)
   }
 }
@@ -60,16 +74,13 @@ function onClick(item) {
     <v-list nav density="compact">
       <v-list-item
         nav
-        :prepend-icon="item.icon"
-        :title="item.title"
-        :value="item.path"
-        :to="isExternal(item) ? undefined : item.path"
-        :href="isExternal(item) ? item.path : undefined"
-        :target="isExternal(item) ? '_blank' : undefined"
-        :rel="isExternal(item) ? 'noopener' : undefined"
-        v-for="item in items"
-        :key="item.title"
-        @click="onClick(item)"
+        v-for="menuEntry in menuEntries"
+        :key="menuEntry.title"
+        :prepend-icon="menuEntry.icon"
+        :title="menuEntry.title"
+        :value="menuEntry.path"
+        v-bind="linkAttributes(menuEntry)"
+        @click="onMenuEntryClick(menuEntry)"
       ></v-list-item>
     </v-list>
   </v-navigation-drawer>
