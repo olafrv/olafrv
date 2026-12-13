@@ -5,9 +5,6 @@ import { fileURLToPath } from 'url'
 import { readFileSync } from 'fs'
 import site from './site.config.js'
 
-const escapeHtml = (text) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
 // Everything the build derives from site.config.js:
 // - %SITE_NAME% / %SITE_DESCRIPTION% / %SITE_URL% in index.html and 404.html;
 // - dist/robots.txt;
@@ -21,9 +18,9 @@ function siteFiles() {
       order: 'pre',
       handler(html) {
         return html
-          .replaceAll('%SITE_NAME%', escapeHtml(site.name))
-          .replaceAll('%SITE_DESCRIPTION%', escapeHtml(site.description))
-          .replaceAll('%SITE_URL%', escapeHtml(site.url))
+          .replaceAll('%SITE_NAME%', site.name)
+          .replaceAll('%SITE_DESCRIPTION%', site.description)
+          .replaceAll('%SITE_URL%', site.url)
       },
     },
     generateBundle() {
