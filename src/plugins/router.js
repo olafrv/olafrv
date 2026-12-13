@@ -15,7 +15,7 @@ const router = createRouter({
       meta: {
         title: "Articles and slides",
         description:
-          "Articles and slide decks by Olaf Reitmaier Veracierta on cloud, Kubernetes, AWS, networking and software architecture.",
+          "Articles and slide decks by Olaf Reitmaier Veracierta on technology.",
       },
     },
     {

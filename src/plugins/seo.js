@@ -5,7 +5,7 @@
 export const SITE_URL = "https://olafrv.com";
 export const SITE_NAME = "Olaf Reitmaier Veracierta";
 export const DEFAULT_DESCRIPTION =
-  "Olaf Reitmaier Veracierta: cloud, infrastructure and software architecture articles and slides.";
+  "Olaf Reitmaier Veracierta: articles and slides on technology.";
 
 function upsertMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);
