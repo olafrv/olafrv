@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useSnackStore } from '@/stores/SnackBar';
 import {
    mdiHomeCity, mdiLinkedin, mdiGithub,
@@ -17,18 +16,17 @@ const items = ref([
   { title: 'Articles', icon: mdiPaperclip, path: '/articles' },
   { title: 'Status', icon: mdiTrafficLight, path: 'https://status.olafrv.com/' },
 ]);
-const router = useRouter();
 const store = useSnackStore()
 const { setVisible, setText } = store
 
+const isExternal = (item) => item.path.startsWith('http');
+
+// Items render as real <a href> links so crawlers can follow them; external
+// ones open in a new tab via target="_blank". This only shows the notice.
 function onClick(item) {
-  if (item.path.startsWith('http')){
+  if (isExternal(item)) {
     setText("Opened new tab to: " + item.path)
     setVisible(true)
-    window.open(item.path, '_blank')
-    return false
-  }else{
-    router.push({ path: item.path });
   }
 }
 </script>
@@ -65,6 +63,10 @@ function onClick(item) {
         :prepend-icon="item.icon"
         :title="item.title"
         :value="item.path"
+        :to="isExternal(item) ? undefined : item.path"
+        :href="isExternal(item) ? item.path : undefined"
+        :target="isExternal(item) ? '_blank' : undefined"
+        :rel="isExternal(item) ? 'noopener' : undefined"
         v-for="item in items"
         :key="item.title"
         @click="onClick(item)"

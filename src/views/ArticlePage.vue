@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import axios from 'axios';
 import { mdiAlert, mdiChevronLeft, mdiChevronRight, mdiDownload } from '@mdi/js';
 import VuePdfEmbed from 'vue-pdf-embed';
+import { setPageMeta } from '@/plugins/seo';
 
 const route = useRoute();
 const id = ref(route.query.id);
@@ -19,8 +20,15 @@ onBeforeMount(() => {
     article.value = response.data.find((item) => item.id + '' === id.value);
     if (article.value != null) {
       visible.value = true;
+      setPageMeta({
+        title: article.value.title,
+        description: `${article.value.title}: slides by Olaf Reitmaier Veracierta.`,
+        path: `/article?id=${article.value.id}`,
+      });
     } else {
       error.value = true;
+      // Unknown or missing id: keep this soft-404 out of the index.
+      setPageMeta({ title: 'Article not found', path: '/articles', noindex: true });
     }
   });
 });
