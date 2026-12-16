@@ -18,8 +18,15 @@ dist-nginx
 dist-ssr
 *.local
 
-# Windows download metadata (WSL/Windows filesystem artifacts)
+# Windows download metadata: a "Zone.Identifier" stream that Windows attaches
+# to downloaded files ("[ZoneTransfer] ZoneId=3"). It never belongs in git.
+# Copied out of Windows (for example through WSL), it becomes a separate file
+# named "<file>:Zone.Identifier":
 *:Zone.Identifier
+# Windows can't use ":" in file names, so on a Windows checkout the same file
+# shows up with a lookalike character instead of ":", which the rule above
+# doesn't match. This catches that form too:
+*Zone.Identifier
 
 # IDE directories and files
 .vscode/*
