@@ -2,15 +2,22 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import { fileURLToPath } from 'url'
-import { readFileSync } from 'fs'
+import { readFileSync, mkdirSync, writeFileSync } from 'fs'
 import site from './site.config.js'
+import { cloudflareRedirects, nginxRoutes, nginxWwwRedirect } from './build/hosting.js'
+
+// nginx snippets go next to dist/, not in it, so the static host never serves
+// them. docker/Dockerfile copies them into the nginx image.
+const NGINX_DIR = fileURLToPath(new URL('./dist-nginx/', import.meta.url))
 
 // Everything the build derives from site.config.js:
 // - %SITE_NAME% / %SITE_DESCRIPTION% / %SITE_URL% in index.html and 404.html;
 // - dist/robots.txt;
 // - dist/sitemap.xml: home, article list, and one entry per article in
-//   public/blog/articles.json.
+//   public/blog/articles.json;
+// - the routing rules: dist/_redirects and dist-nginx/*.conf.
 function siteFiles() {
+  let isBuild = false
   return {
     name: 'olafrv-site-files',
     transformIndexHtml: {
@@ -39,6 +46,17 @@ function siteFiles() {
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
       })
+
+      this.emitFile({ type: 'asset', fileName: '_redirects', source: cloudflareRedirects(site) })
+    },
+    configResolved(config) {
+      isBuild = config.command === 'build'
+    },
+    closeBundle() {
+      if (!isBuild) return // not on `pnpm dev` shutdown
+      mkdirSync(NGINX_DIR, { recursive: true })
+      writeFileSync(NGINX_DIR + 'routes.conf', nginxRoutes(site))
+      writeFileSync(NGINX_DIR + 'www-redirect.conf', nginxWwwRedirect(site))
     },
   }
 }
