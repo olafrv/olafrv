@@ -14,6 +14,7 @@ lerna-debug.log*
 # Run / Build
 node_modules
 dist
+dist-nginx
 dist-ssr
 *.local
 
