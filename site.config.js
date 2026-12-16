@@ -3,7 +3,8 @@
 // - the build (vite.config.js): index.html and 404.html placeholders
 //   (%SITE_NAME%, %SITE_DESCRIPTION%), robots.txt and sitemap.xml;
 // - the build (build/hosting.js): the routing rules for every host,
-//   dist/_redirects (Cloudflare Pages, Netlify) and dist-nginx/ (Docker).
+//   dist/_redirects (static hosts: Netlify, Cloudflare Pages) and dist-nginx/
+//   (Docker).
 // Plain text only: no ", < or >. Values are pasted into the HTML as they are.
 export default {
   // Canonical origin, no trailing slash. "www." redirects here (nginx; on

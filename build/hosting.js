@@ -1,7 +1,7 @@
 // Turns the routing rules in site.config.js (appRoutes, redirects) into each
 // host's own format, so the rules are written once:
-// - cloudflareRedirects(): dist/_redirects (Cloudflare Pages; Netlify reads
-//   the same format);
+// - staticHostRedirects(): dist/_redirects, the plain-text rules file static
+//   hosts read (Netlify's format; Cloudflare Pages reads it too);
 // - nginxRoutes(): location blocks included in docker/nginx.conf's server;
 // - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL.
 
@@ -28,7 +28,7 @@ function checkRules(site) {
   }
 }
 
-export function cloudflareRedirects(site) {
+export function staticHostRedirects(site) {
   checkRules(site);
   return [
     "# Generated from site.config.js by build/hosting.js. Do not edit.",
