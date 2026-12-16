@@ -40,11 +40,12 @@ export default {
     { from: "/wordpress/wp-content/uploads/2010/01/HALBR-Linux.ppt", to: "/article?id=32" },
   ],
 
-  // Query parameters of the old WordPress site. The home page with any of them
-  // ("/?p=588", "/?page_id=2") answers 404: those posts are gone, and serving
-  // the home page for them made Google report duplicates of it. Redirects
-  // above cannot do this: Cloudflare's _redirects never matches query strings.
-  // Cloudflare Pages: functions/index.js. nginx: build/hosting.js.
+  // Query parameters of the old WordPress site. Those posts are gone, and
+  // showing the home page for "/?p=588" made Google report duplicates of it.
+  // - The app (src/plugins/router.js) shows its not-found page, noindex, on
+  //   every host. Static hosts still answer 200: _redirects never matches
+  //   query strings.
+  // - nginx (build/hosting.js) also answers with a real 404.
   // Names only: letters, digits and "_".
   goneHomeParams: ["p", "page_id"],
 };

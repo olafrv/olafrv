@@ -20,6 +20,10 @@ function upsertMeta(name, content) {
 
 function upsertCanonical(href) {
   let el = document.head.querySelector('link[rel="canonical"]');
+  if (href == null) {
+    el?.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement("link");
     el.setAttribute("rel", "canonical");
@@ -39,5 +43,7 @@ export function setPageMeta({ title, description, path, noindex = false }) {
   document.title = title ? `${title} | ${site.name}` : site.name;
   upsertMeta("description", description || site.description);
   upsertMeta("robots", noindex ? "noindex" : null);
-  upsertCanonical(site.url + path);
+  // A noindex page has no canonical: "/?p=588" shows the not-found page at
+  // path "/", and a canonical to the home page would contradict the noindex.
+  upsertCanonical(noindex ? null : site.url + path);
 }

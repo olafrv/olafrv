@@ -3,9 +3,7 @@
 // - cloudflareRedirects(): dist/_redirects (Cloudflare Pages; Netlify reads
 //   the same format);
 // - nginxRoutes(): location blocks included in docker/nginx.conf's server;
-// - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL;
-// - isGoneHomeRequest(): the goneHomeParams check for functions/index.js
-//   (Cloudflare Pages); nginxRoutes() writes the same check for nginx.
+// - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL.
 
 // Allowed characters. A rule outside these fails the build instead of being
 // escaped, so nothing in the config can break or inject host config.
@@ -28,11 +26,6 @@ function checkRules(site) {
   for (const param of site.goneHomeParams) {
     if (!PARAM.test(param)) throw new Error(`site.config.js goneHomeParams: invalid name "${param}"`);
   }
-}
-
-// True for the home page with an old WordPress parameter, e.g. "/?p=588".
-export function isGoneHomeRequest(site, url) {
-  return url.pathname === "/" && site.goneHomeParams.some((param) => url.searchParams.has(param));
 }
 
 export function cloudflareRedirects(site) {
@@ -70,7 +63,8 @@ export function nginxRoutes(site) {
     lines.push(`location = ${route} { try_files /index.html =404; }`);
   }
 
-  // isGoneHomeRequest(): "/?p=588" gets 404.html (error_page) with status 404.
+  // goneHomeParams: "/?p=588" gets 404.html (error_page) with status 404.
+  // Static hosts can't do this; there the app shows its not-found page.
   if (site.goneHomeParams.length) {
     const params = site.goneHomeParams.join("|");
     lines.push(
