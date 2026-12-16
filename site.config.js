@@ -39,4 +39,12 @@ export default {
     { from: "/wordpress/wp-content/uploads/2010/10/Virtualizacion-con-Xen-Debian-v3.odp", to: "/article?id=31" },
     { from: "/wordpress/wp-content/uploads/2010/01/HALBR-Linux.ppt", to: "/article?id=32" },
   ],
+
+  // Query parameters of the old WordPress site. The home page with any of them
+  // ("/?p=588", "/?page_id=2") answers 404: those posts are gone, and serving
+  // the home page for them made Google report duplicates of it. Redirects
+  // above cannot do this: Cloudflare's _redirects never matches query strings.
+  // Cloudflare Pages: functions/index.js. nginx: build/hosting.js.
+  // Names only: letters, digits and "_".
+  goneHomeParams: ["p", "page_id"],
 };

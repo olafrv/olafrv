@@ -3,12 +3,15 @@
 // - cloudflareRedirects(): dist/_redirects (Cloudflare Pages; Netlify reads
 //   the same format);
 // - nginxRoutes(): location blocks included in docker/nginx.conf's server;
-// - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL.
+// - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL;
+// - isGoneHomeRequest(): the goneHomeParams check for functions/index.js
+//   (Cloudflare Pages); nginxRoutes() writes the same check for nginx.
 
 // Allowed characters. A rule outside these fails the build instead of being
 // escaped, so nothing in the config can break or inject host config.
 const PATH = /^\/[A-Za-z0-9._/-]*$/;
 const TARGET = /^(https:\/\/[A-Za-z0-9.-]+)?\/[A-Za-z0-9._/:?=&-]*$/;
+const PARAM = /^[A-Za-z0-9_]+$/;
 
 function checkRules(site) {
   for (const route of site.appRoutes) {
@@ -22,6 +25,14 @@ function checkRules(site) {
       throw new Error(`site.config.js redirects: ":splat" in "${to}" needs a "from" ending in "/*"`);
     }
   }
+  for (const param of site.goneHomeParams) {
+    if (!PARAM.test(param)) throw new Error(`site.config.js goneHomeParams: invalid name "${param}"`);
+  }
+}
+
+// True for the home page with an old WordPress parameter, e.g. "/?p=588".
+export function isGoneHomeRequest(site, url) {
+  return url.pathname === "/" && site.goneHomeParams.some((param) => url.searchParams.has(param));
 }
 
 export function cloudflareRedirects(site) {
@@ -57,6 +68,14 @@ export function nginxRoutes(site) {
 
   for (const route of site.appRoutes) {
     lines.push(`location = ${route} { try_files /index.html =404; }`);
+  }
+
+  // isGoneHomeRequest(): "/?p=588" gets 404.html (error_page) with status 404.
+  if (site.goneHomeParams.length) {
+    const params = site.goneHomeParams.join("|");
+    lines.push(
+      `location = / { if ($args ~ "(^|&)(${params})(=|&|$)") { return 404; } try_files /index.html =404; }`,
+    );
   }
   return lines.join("\n") + "\n";
 }
