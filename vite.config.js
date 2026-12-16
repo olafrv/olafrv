@@ -4,7 +4,7 @@ import vuetify from 'vite-plugin-vuetify'
 import { fileURLToPath } from 'url'
 import { readFileSync, mkdirSync, writeFileSync } from 'fs'
 import site from './site.config.js'
-import { cloudflareRedirects, nginxRoutes, nginxWwwRedirect } from './build/hosting.js'
+import { staticHostRedirects, nginxRoutes, nginxWwwRedirect } from './build/hosting.js'
 
 // nginx snippets go next to dist/, not in it, so the static host never serves
 // them. docker/Dockerfile copies them into the nginx image.
@@ -47,7 +47,7 @@ function siteFiles() {
         source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
       })
 
-      this.emitFile({ type: 'asset', fileName: '_redirects', source: cloudflareRedirects(site) })
+      this.emitFile({ type: 'asset', fileName: '_redirects', source: staticHostRedirects(site) })
     },
     configResolved(config) {
       isBuild = config.command === 'build'

@@ -1,7 +1,7 @@
 // Turns the routing rules in site.config.js (appRoutes, redirects) into each
 // host's own format, so the rules are written once:
-// - cloudflareRedirects(): dist/_redirects (Cloudflare Pages; Netlify reads
-//   the same format);
+// - staticHostRedirects(): dist/_redirects, the plain-text rules file static
+//   hosts read (Netlify's format; Cloudflare Pages reads it too);
 // - nginxRoutes(): location blocks included in docker/nginx.conf's server;
 // - nginxWwwRedirect(): a server block sending www.<host> to the canonical URL.
 
@@ -9,6 +9,7 @@
 // escaped, so nothing in the config can break or inject host config.
 const PATH = /^\/[A-Za-z0-9._/-]*$/;
 const TARGET = /^(https:\/\/[A-Za-z0-9.-]+)?\/[A-Za-z0-9._/:?=&-]*$/;
+const PARAM = /^[A-Za-z0-9_]+$/;
 
 function checkRules(site) {
   for (const route of site.appRoutes) {
@@ -22,9 +23,12 @@ function checkRules(site) {
       throw new Error(`site.config.js redirects: ":splat" in "${to}" needs a "from" ending in "/*"`);
     }
   }
+  for (const param of site.goneHomeParams) {
+    if (!PARAM.test(param)) throw new Error(`site.config.js goneHomeParams: invalid name "${param}"`);
+  }
 }
 
-export function cloudflareRedirects(site) {
+export function staticHostRedirects(site) {
   checkRules(site);
   return [
     "# Generated from site.config.js by build/hosting.js. Do not edit.",
@@ -57,6 +61,15 @@ export function nginxRoutes(site) {
 
   for (const route of site.appRoutes) {
     lines.push(`location = ${route} { try_files /index.html =404; }`);
+  }
+
+  // goneHomeParams: "/?p=588" gets 404.html (error_page) with status 404.
+  // Static hosts can't do this; there the app shows its not-found page.
+  if (site.goneHomeParams.length) {
+    const params = site.goneHomeParams.join("|");
+    lines.push(
+      `location = / { if ($args ~ "(^|&)(${params})(=|&|$)") { return 404; } try_files /index.html =404; }`,
+    );
   }
   return lines.join("\n") + "\n";
 }

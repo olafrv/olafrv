@@ -3,7 +3,8 @@
 // - the build (vite.config.js): index.html and 404.html placeholders
 //   (%SITE_NAME%, %SITE_DESCRIPTION%), robots.txt and sitemap.xml;
 // - the build (build/hosting.js): the routing rules for every host,
-//   dist/_redirects (Cloudflare Pages, Netlify) and dist-nginx/ (Docker).
+//   dist/_redirects (static hosts: Netlify, Cloudflare Pages) and dist-nginx/
+//   (Docker).
 // Plain text only: no ", < or >. Values are pasted into the HTML as they are.
 export default {
   // Canonical origin, no trailing slash. "www." redirects here (nginx; on
@@ -39,4 +40,13 @@ export default {
     { from: "/wordpress/wp-content/uploads/2010/10/Virtualizacion-con-Xen-Debian-v3.odp", to: "/article?id=31" },
     { from: "/wordpress/wp-content/uploads/2010/01/HALBR-Linux.ppt", to: "/article?id=32" },
   ],
+
+  // Query parameters of the old WordPress site. Those posts are gone, and
+  // showing the home page for "/?p=588" made Google report duplicates of it.
+  // - The app (src/plugins/router.js) shows its not-found page, noindex, on
+  //   every host. Static hosts still answer 200: _redirects never matches
+  //   query strings.
+  // - nginx (build/hosting.js) also answers with a real 404.
+  // Names only: letters, digits and "_".
+  goneHomeParams: ["p", "page_id"],
 };

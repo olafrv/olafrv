@@ -27,13 +27,24 @@ const router = createRouter({
       meta: { selfManagedMeta: true },
     },
     {
-      // In-app navigation to an unknown path. Direct requests to unknown
-      // paths never get here: the host serves 404.html with a 404 status.
+      // In-app navigation to an unknown path, and old WordPress URLs (below).
+      // Direct requests to unknown paths never get here: the host serves
+      // 404.html with a 404 status.
       path: "/:pathMatch(.*)*",
+      name: "not-found",
       component: () => import("@/views/NotFoundPage.vue"),
       meta: { title: "Page not found", noindex: true },
     },
   ],
+});
+
+// "/?p=588" and the like (site.config.js goneHomeParams): old WordPress posts
+// that are gone. Show the not-found page (noindex) and keep the URL as it is.
+router.beforeEach((to) => {
+  const gone = to.path === "/" && site.goneHomeParams.some((param) => param in to.query);
+  if (gone && to.name !== "not-found") {
+    return { name: "not-found", params: { pathMatch: [] }, query: to.query, hash: to.hash, replace: true };
+  }
 });
 
 router.beforeEach((to) => {
