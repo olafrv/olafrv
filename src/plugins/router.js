@@ -47,12 +47,6 @@ router.beforeEach((to) => {
   }
 });
 
-router.beforeEach((to) => {
-  if (to.path.includes('/futbol')) {
-    window.location.href = "https://app.olafrv.com" + to.path;
-  }
-});
-
 router.afterEach((to) => {
   if (to.meta.selfManagedMeta) return;
   setPageMeta({
