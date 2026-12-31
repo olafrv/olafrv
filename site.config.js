@@ -27,10 +27,6 @@ export default {
     // One URL per page: drop the trailing slash.
     { from: "/articles/", to: "/articles" },
 
-    // The football app lives on its own subdomain.
-    { from: "/futbol", to: "https://app.olafrv.com/futbol/" },
-    { from: "/futbol/*", to: "https://app.olafrv.com/futbol/:splat" },
-
     // Old WordPress / Pico URLs that still get requests and have a current
     // article. Every other old URL is gone on purpose and returns 404.
     { from: "/wordpress/wp-content/uploads/2013/12/SubversionV6.pdf", to: "/article?id=33" },
